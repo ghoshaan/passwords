@@ -29,8 +29,7 @@
     "from": "Account Manager",
     "when": "Just now",
     "subject": "Josie shared 2 new entries with you",
-    "body": "Front door\nGareth work rota",
-    "entry": "door"
+    "body": "Front door\nGareth work rota"
   },
   "exit": {
     "from": "Account Manager",

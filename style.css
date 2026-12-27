@@ -109,7 +109,8 @@ dd { min-height: 1.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Email notification, full screen */
 #mail { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 2rem 1.5rem; border: 0; color: inherit; background: #fff; overflow-y: auto; overscroll-behavior: contain; }
-#mail[open] { display: grid; }
+#mail[open] { display: flex; flex-direction: column; }
+#mail > * { flex-shrink: 0; }
 .message { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; width: 100%; max-width: 40rem; margin: auto; overflow-wrap: anywhere; }
 .message p { margin: 0; white-space: pre-wrap; }
 .message .from, .message .when { color: var(--muted); }
@@ -140,7 +141,11 @@ dd { min-height: 1.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .history li + li { margin-top: 0; }
 .history .said { display: block; }
 .history .meta { display: block; font-size: .875rem; color: var(--muted); }
-#mail { align-content: center; gap: 3rem; }
+#mail { gap: 3rem; }
+/* Auto margins centre the messages, and fall to zero when they are too tall,
+   so the top can always be scrolled to. */
+#mail > :first-child { margin-top: auto; }
+#mail > :last-child { margin-bottom: auto; }
 .message { margin-block: 0; }
 .message + .message { padding-top: 2rem; border-top: 1px solid var(--line); }
 .mail-end { width: 100%; max-width: 40rem; margin-inline: auto; }
