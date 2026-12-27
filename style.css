@@ -78,16 +78,34 @@ dl, dd { margin: 0; }
 dt { font-size: .875rem; line-height: 1.5rem; color: var(--muted); }
 dd { min-height: 1.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-.secret { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.secret .value { flex: 1 1 8rem; min-width: 0; }
-.password .value { font-family: ui-monospace, Menlo, Consolas, "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", "Nirmala UI", monospace; }
-.password .draft { font-family: system-ui, sans-serif; }
-.secret button { min-width: 4.5rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid #868e97; border-radius: 4px; background: #fff; cursor: pointer; }
-.secret button:hover { background: #e9ecef; }
+.secret { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.secret .value { flex: 1 1 12rem; min-width: 0; padding: .625rem 0; }
+.secret button, #unlock, #mail button { min-width: 4.5rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid #868e97; border-radius: 4px; background: #fff; cursor: pointer; }
+.secret button:hover, #unlock:hover, #mail button:hover { background: #e9ecef; }
 
 .sub { margin: 0; padding: 0; list-style: none; white-space: normal; }
 .sub li + li { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
 .sub dl > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 .75rem; }
+
+/* PIN screen */
+#lock { max-width: 20rem; margin: 0 auto; padding: 18vh 1rem 2rem; }
+#lock h1 { padding: 0 0 1rem; }
+#lock p { margin: 0; }
+#lock p:not(:empty) { margin-bottom: 1rem; }
+#pin-form { display: grid; grid-template-columns: 1fr auto; gap: .5rem; }
+#pin-form label, #pin-form p { grid-column: 1 / -1; }
+#pin { width: 100%; min-width: 0; min-height: 2.75rem; padding: 0 .625rem; border: 1px solid #868e97; border-radius: 4px; letter-spacing: .3em; -webkit-text-security: disc; }
+#pin-error { min-height: 1.5rem; color: #a1261c; }
+#app:focus { outline: none; }
+
+/* Email notification */
+#mail { position: fixed; top: 1rem; right: 1rem; z-index: 1; width: min(24rem, calc(100vw - 2rem)); }
+.message { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; padding: 1rem; border: 1px solid #868e97; border-radius: 6px; background: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / .2); overflow-wrap: anywhere; }
+.message p { margin: 0; white-space: pre-wrap; }
+.message .from, .message .when { font-size: .875rem; color: var(--muted); }
+.message .subject, .message .body { grid-column: 1 / -1; }
+.message .subject { font-weight: 600; }
+.message button { grid-column: 1 / -1; justify-self: end; margin-top: .75rem; }
 
 /* Phone: the list opens into the detail view */
 @media (max-width: 700px) {

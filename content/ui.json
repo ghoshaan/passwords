@@ -1,5 +1,11 @@
 {
   "pageTitle": "",
+  "pin": "PIN",
+  "pinNote": "",
+  "unlock": "Unlock",
+  "wrongPin": "Incorrect PIN",
+  "loggedOut": "You have been logged out for security",
+  "dismiss": "Dismiss",
   "search": "Search",
   "sort": "Sort by",
   "sortName": "Name",

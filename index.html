@@ -9,7 +9,18 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <main id="app" hidden>
+  <main id="lock" hidden>
+    <h1 id="lock-title"></h1>
+    <p id="logged-out"></p>
+    <form id="pin-form">
+      <label for="pin" id="pin-label"></label>
+      <input id="pin" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="logged-out pin-error pin-note">
+      <button type="submit" id="unlock"></button>
+      <p id="pin-error" role="alert"></p>
+    </form>
+    <p id="pin-note"></p>
+  </main>
+  <main id="app" tabindex="-1" hidden>
     <section id="list-pane">
       <h1 id="page-title"></h1>
       <div id="tools" role="search">
@@ -26,6 +37,7 @@
     </section>
     <section id="detail-pane"></section>
   </main>
+  <div id="mail" role="status"></div>
   <p id="announce" class="sr-only" role="status"></p>
 </body>
 </html>
