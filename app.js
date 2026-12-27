@@ -1,10 +1,11 @@
 'use strict';
 
 const BOOT_MS = 2000;    // how long the start-up spinner shows
-const ANSWER_MS = 20000; // from the reader's change to the shared entries
+const ANSWER_MS = 10000; // from the reader's change to the shared entries
+const FINAL_MS = 10000;  // from opening both shared entries to the last notification
 const AGAIN_MS = 100000; // from opening the signal entry to one more change
 const ENOUGH = 5;        // entries to have opened before either can happen
-const LATEST_MS = 90000; // the answer comes by then, however few were opened
+const LATEST_MS = 30000; // the answer comes by then, however few were opened
 const SIGNAL = 'penguin';
 
 const FIELDS = [
@@ -297,13 +298,17 @@ function receive(mail) {
   if (audio) chime(audio);
 }
 
-// Once both shared entries have been opened, closing the app for the last
-// time brings one notification. It is sent only once, and only once it has
-// been written (its subject is not empty).
+// Once both shared entries have been opened, one last notification arrives
+// after a wait. It is sent only once, and only once it has been written (its
+// subject is not empty). Like the others, it does not arrive over an open
+// notification or while the reader is typing.
+let bothOpenedAt = 0;
 let exitSent = false;
 function checkExit() {
   if (exitSent || !later.exitMail?.subject) return;
   if (!visited.has('door') || !visited.has('rota')) return;
+  bothOpenedAt ||= Date.now();
+  if ($('mail').open || editing || Date.now() - bothOpenedAt < FINAL_MS) return;
   exitSent = true;
   receive(later.exitMail);
 }
@@ -311,14 +316,15 @@ function checkExit() {
 // Josie can only see that the password has changed. If the reader changes it,
 // she shares two entries. If not, she changes it once more. Neither arrives
 // over an open notification or while the reader is typing.
+let sharedSent = false;
 function checkJosie() {
-  if ($('mail').open || editing) return;
+  if ($('mail').open || editing || sharedSent) return;
   const now = Date.now();
   const enough = visited.size >= ENOUGH;
   if (answeredAt) {
     const waited = now - answeredAt;
     if (waited < ANSWER_MS || (!enough && waited < LATEST_MS)) return;
-    clearInterval(checkJosie.timer);
+    sharedSent = true;
     entries.push(...later.shared.map((entry) => ({ ...entry, activity: entry.activity.map(dated) })));
     entries.sort(bySite);
     receive(later.sharedMail);
@@ -376,7 +382,6 @@ async function start() {
   $('close-app').addEventListener('click', () => {
     history.pushState(null, '');
     route();
-    checkExit();
   });
   $('open-mail').addEventListener('click', showMail);
 
@@ -387,7 +392,10 @@ async function start() {
   $('bar').hidden = false;
   route();
   showMail();
-  checkJosie.timer = setInterval(checkJosie, 1000);
+  setInterval(() => {
+    checkJosie();
+    checkExit();
+  }, 1000);
 }
 
 start().catch((error) => console.error('Could not load the content files.', error));
