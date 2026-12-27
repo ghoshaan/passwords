@@ -1,15 +1,16 @@
 'use strict';
 
-// true: fields that are present but empty show their own name in grey.
-// false: they are blank rows.
-// Fields missing from an entry are never shown.
-const DRAFT = false;
-
-const BOOT_MS = 2000; // how long the start-up spinner shows
+const BOOT_MS = 2000;    // how long the start-up spinner shows
+const ANSWER_MS = 20000; // from the reader's change to the shared entries
+const AGAIN_MS = 100000; // from opening the signal entry to one more change
+const ENOUGH = 5;        // entries to have opened before either can happen
+const LATEST_MS = 90000; // the answer comes by then, however few were opened
+const SIGNAL = 'penguin';
 
 const FIELDS = [
-  'username', 'password', 'securityQuestions', 'recoveryContact',
-  'created', 'lastChanged', 'notes'
+  'username', 'address', 'policyNumber', 'trackingNumber', 'reference',
+  'railcardNumber', 'expires', 'password', 'previous', 'recoveryContact',
+  'nextOfKin', 'attempts', 'notes', 'activity'
 ];
 const MASK = '••••••••••'; // fixed length, so it says nothing about the password
 
@@ -17,39 +18,21 @@ const $ = (id) => document.getElementById(id);
 const phone = matchMedia('(max-width: 820px)');
 let ui = {};
 let entries = [];
+let later = {};            // what Josie does after the page has opened
 let currentId = '';
-let mail = {};
+let mails = [];            // received so far, newest first
+let editing = false;
+let signalOpenedAt = 0;
+let answeredAt = 0;        // when the reader first changed the signal entry
+let sentAgain = false;
+const visited = new Set(); // entries opened in this visit
+const shown = new Set();   // passwords left showing
 
 function el(tag, className, ...children) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   node.append(...children);
   return node;
-}
-
-// Text only, never HTML. Runs of Bengali are wrapped in lang="bn".
-function text(value) {
-  const out = document.createDocumentFragment();
-  const bengali = /([\u0980-\u09FF](?:[\u0980-\u09FF\u0964\u0965\u200C\u200D\s]*[\u0980-\u09FF\u0964\u0965])?)/;
-  String(value).split(bengali).forEach((part, i) => {
-    if (!part) return;
-    if (i % 2) {
-      const span = el('span', '', part);
-      span.lang = 'bn';
-      out.append(span);
-    } else {
-      out.append(part);
-    }
-  });
-  return out;
-}
-
-// The value, or in draft mode the field's own name.
-function valueOf(object, name) {
-  const value = object[name];
-  if (value !== undefined && value !== null && value !== '') return text(value);
-  if (!DRAFT || !(name in object)) return '';
-  return el('span', 'draft', name);
 }
 
 function button(label, onClick) {
@@ -66,32 +49,35 @@ function announce(message) {
 
 // A masked value with a show/hide control. Hidden text is not in the page
 // until it is shown, so a screen reader hears only "Hidden".
-function secret(object, name, label, canCopy) {
-  if (!object[name]) return el('div', 'value', valueOf(object, name));
-
-  const value = el('span', 'value');
-  let shown = false;
-  const toggle = button('', () => { shown = !shown; draw(); });
+function secret(entry, name, label, render, copyText, onEdit) {
+  const key = `${entry.id}/${name}`;
+  const value = el('div', 'value');
+  const toggle = button('', () => {
+    if (shown.has(key)) shown.delete(key);
+    else shown.add(key);
+    draw();
+  });
 
   function draw() {
-    if (shown) {
-      value.replaceChildren(text(object[name]));
+    const open = shown.has(key);
+    if (open) {
+      value.replaceChildren(render());
     } else {
       const dots = el('span', '', MASK);
       dots.setAttribute('aria-hidden', 'true');
       value.replaceChildren(dots, el('span', 'sr-only', ui.hidden));
     }
-    toggle.textContent = shown ? ui.hide : ui.show;
+    toggle.textContent = open ? ui.hide : ui.show;
     toggle.setAttribute('aria-label', `${toggle.textContent} ${label}`);
   }
   draw();
 
   const row = el('div', 'secret', value, toggle);
-  if (canCopy) {
+  if (copyText) {
     const copy = button(ui.copy, async () => {
       let message = ui.copied;
       try {
-        await navigator.clipboard.writeText(object[name]);
+        await navigator.clipboard.writeText(copyText);
       } catch {
         message = ui.copyFailed;
       }
@@ -102,35 +88,81 @@ function secret(object, name, label, canCopy) {
     copy.setAttribute('aria-label', `${ui.copy} ${label}`);
     row.append(copy);
   }
+  if (onEdit) {
+    const edit = button(ui.edit, () => onEdit(row));
+    edit.setAttribute('aria-label', `${ui.edit} ${label}`);
+    row.append(edit);
+  }
   return row;
 }
 
-function questionList(items) {
-  return el('ul', 'sub', ...items.map((item) => {
-    const dl = el('dl', '');
-    for (const part of ['question', 'answer']) {
-      if (!(part in item)) continue;
-      const content = part === 'answer' ? secret(item, part, ui[part], false) : valueOf(item, part);
-      dl.append(el('div', '', el('dt', '', ui[part]), el('dd', '', content)));
+function rows(lines) {
+  return el('ul', 'rows', ...lines.map((line) => el('li', '', line)));
+}
+
+function changePassword(entry, password, activity) {
+  entry.previous = [{ password: entry.password, until: ui.justNow.toLocaleLowerCase() }, ...(entry.previous || [])];
+  entry.password = password;
+  entry.activity.unshift(activity);
+}
+
+// Swaps the masked password for a plain field, as a real one would.
+function editForm(entry, row) {
+  editing = true;
+  const input = el('input', '');
+  input.id = 'new-password';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.value = entry.password;
+  const label = el('label', '', ui.newPassword);
+  label.htmlFor = input.id;
+  const save = el('button', '', ui.save);
+  save.type = 'submit';
+  const finish = () => {
+    drawList();
+    drawDetail(entry);
+    $('detail-pane').querySelector('.password button:last-child').focus();
+  };
+  const form = el('form', 'edit', label, input, save, button(ui.cancel, finish));
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = input.value.trim();
+    if (value && value !== entry.password) {
+      changePassword(entry, value, `${ui.justNow}. ${ui.passwordChanged} by ${ui.reader}, ${ui.readerDevice}`);
+      if (entry.id === SIGNAL && !answeredAt) answeredAt = Date.now();
+      announce(ui.saved);
     }
-    return el('li', '', dl);
-  }));
+    finish();
+  });
+  row.replaceChildren(form);
+  input.focus();
+  input.select();
+}
+
+function field(entry, name) {
+  if (!(name in entry)) return null;
+  const label = entry.code && name === 'password' ? ui.code : ui[name];
+  let content = entry[name];
+  if (name === 'password') {
+    content = secret(entry, name, label, () => document.createTextNode(entry.password),
+      entry.password, (row) => editForm(entry, row));
+  } else if (name === 'previous') {
+    content = secret(entry, name, label, () => el('ul', 'rows history', ...entry.previous.map((item) =>
+      el('li', '', el('span', 'said', item.password), el('span', 'meta', `${ui.until} ${item.until}`)))));
+  } else if (Array.isArray(content)) {
+    content = rows(content);
+  }
+  return el('div', `field ${name}`, el('dt', '', label), el('dd', '', content));
 }
 
 function drawList() {
   const query = $('search').value.trim().toLocaleLowerCase();
-  // Only the site is searched, because it is all the list shows. A search
-  // cannot give away anything else.
-  const found = entries.filter((entry) =>
-    String(entry.site || '').toLocaleLowerCase().includes(query));
-
-  // Alphabetical by site.
-  found.sort((a, b) =>
-    String(a.site || '').localeCompare(String(b.site || ''), undefined, { sensitivity: 'base' }));
+  // Only the names are searched, so a search gives nothing else away.
+  const found = entries.filter((entry) => entry.site.toLocaleLowerCase().includes(query));
 
   $('entries').replaceChildren(...found.map((entry) => {
-    const link = el('a', '');
-    link.append(el('span', 'site', valueOf(entry, 'site')));
+    const link = el('a', '', el('span', 'site', entry.site));
+    link.append(el('span', 'changed', entry.activity[0].split('. ')[0]));
     link.href = '#';
     link.dataset.id = entry.id;
     link.addEventListener('click', (event) => go(event, entry.id));
@@ -140,40 +172,22 @@ function drawList() {
   $('no-results').textContent = found.length ? '' : ui.noResults;
 }
 
-// The site as a link that opens in a new tab. A site that is not a web address
-// stays as plain text.
-function siteLink(entry) {
-  const site = String(entry.site || '').trim();
-  const address = /^https?:\/\//i.test(site) ? site : `https://${site}`;
-  if (!/^https?:\/\/[^\s/@]+\.[^\s/@.]+(\/\S*)?$/i.test(address) || !URL.canParse(address)) return valueOf(entry, 'site');
-  const link = el('a', '', text(entry.site));
-  link.href = address;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  return link;
-}
-
 function drawDetail(entry) {
   const pane = $('detail-pane');
+  editing = false;
   if (!entry) {
     pane.replaceChildren();
     return;
   }
+  visited.add(entry.id);
+  if (entry.id === SIGNAL && !signalOpenedAt) signalOpenedAt = Date.now();
+
   const back = el('a', 'back', ui.back);
   back.href = '#';
   back.addEventListener('click', (event) => go(event, ''));
-  const heading = el('h2', '', siteLink(entry));
+  const heading = el('h2', '', entry.site);
   heading.tabIndex = -1;
-
-  const list = el('dl', 'fields');
-  for (const name of FIELDS) {
-    if (!(name in entry)) continue;
-    let content;
-    if (name === 'password') content = secret(entry, name, ui[name], true);
-    else if (name === 'securityQuestions') content = questionList(entry[name]);
-    else content = valueOf(entry, name);
-    list.append(el('div', `field ${name}`, el('dt', '', ui[name]), el('dd', '', content)));
-  }
+  const list = el('dl', 'fields', ...FIELDS.map((name) => field(entry, name)).filter(Boolean));
   pane.replaceChildren(back, heading, list);
   pane.scrollTop = 0;
 }
@@ -184,29 +198,26 @@ function focusEntry(id) {
 }
 
 // Whether the app is open, and at which entry, lives in the browser's history,
-// not the address, so the back button works on a phone and the entry's id is
-// never shown. No state means the desktop.
+// so the back button works on a phone. No state means the desktop.
 function go(event, id) {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return; // new tab or window
   event.preventDefault();
   if (id !== currentId || !history.state?.app) history.pushState({ app: true, id }, '');
-  route(true);
+  route();
 }
 
-function route(moveFocus) {
+function route() {
   const running = Boolean(history.state?.app);
   const wasRunning = !$('app').hidden;
   $('app').hidden = !running;
   $('desktop').hidden = running;
   if (!running) $('search').value = '';
-  const id = history.state?.id;
-  const entry = entries.find((e) => e.id === id);
+  const entry = running ? entries.find((e) => e.id === history.state.id) : undefined;
   const previous = currentId;
   currentId = entry ? entry.id : '';
   document.body.classList.toggle('open', Boolean(entry));
   drawList();
   drawDetail(entry);
-  if (!moveFocus) return;
   if (!running) {
     $('open-app').focus();
   } else if (entry) {
@@ -219,27 +230,78 @@ function route(moveFocus) {
   }
 }
 
-// The email notification fills the screen. It is a modal dialog, so nothing
-// behind it can be reached until it is dismissed, and focus then returns to
-// wherever the reader was.
-function drawMail() {
-  const line = (name) => {
-    const node = el('p', name, valueOf(mail, name));
-    node.id = `mail-${name}`;
-    return node;
-  };
-  $('mail').replaceChildren(el('div', 'message',
-    line('from'), line('when'), line('subject'), line('body'),
-    button(ui.dismiss, () => $('mail').close())));
+// Notifications fill the screen, newest first. It is a modal dialog, so
+// nothing behind it can be reached until it is dismissed.
+function showMail() {
+  const messages = mails.map((mail) => {
+    const lines = ['from', 'when', 'subject', 'body'].map((name) => el('p', name, mail[name]));
+    const { site } = entries.find((e) => e.id === mail.entry);
+    return el('div', 'message', ...lines, button(`${ui.openEntry} ${site}`, (event) => {
+      $('mail').close();
+      go(event, mail.entry);
+    }));
+  });
+  const end = el('div', 'mail-end secret', button(ui.dismiss, () => $('mail').close()));
+  $('mail').setAttribute('aria-label', mails[0].subject);
+  $('mail').replaceChildren(...messages, end);
+  $('mail').showModal();
+  $('mail').scrollTop = 0;
 }
 
-function showDesktop() {
-  $('boot').hidden = true;
-  $('bar').hidden = false;
-  route(true);
-  // An unwritten notification is skipped, except in draft mode.
-  if (DRAFT || Object.values(mail).some(Boolean)) $('mail').showModal();
-  else $('open-mail').hidden = true;
+const bySite = (a, b) => a.site.localeCompare(b.site);
+
+// Browsers allow sound only once the reader has clicked or pressed a key, so
+// the notifications already waiting at the start are silent.
+let audio;
+function allowSound() {
+  if (!window.AudioContext) return;
+  audio ||= new AudioContext();
+  if (audio.state !== 'running') audio.resume().catch(() => {});
+}
+
+// Two short soft notes, made here so there is no sound file to load.
+function chime(context) {
+  [[660, 0], [880, 0.14]].forEach(([pitch, delay]) => {
+    const at = context.currentTime + delay;
+    const note = context.createOscillator();
+    const volume = context.createGain();
+    note.frequency.value = pitch;
+    volume.gain.setValueAtTime(0, at);
+    volume.gain.linearRampToValueAtTime(0.15, at + 0.01);
+    volume.gain.exponentialRampToValueAtTime(0.001, at + 0.5);
+    note.connect(volume).connect(context.destination);
+    note.start(at);
+    note.stop(at + 0.5);
+  });
+}
+
+function receive(mail) {
+  mails.unshift(mail);
+  drawList();
+  if (currentId === SIGNAL) drawDetail(entries.find((e) => e.id === SIGNAL));
+  showMail();
+  if (audio) chime(audio);
+}
+
+// Josie can only see that the password has changed. If the reader changes it,
+// she shares two entries. If not, she changes it once more. Neither arrives
+// over an open notification or while the reader is typing.
+function checkJosie() {
+  if ($('mail').open || editing) return;
+  const now = Date.now();
+  const enough = visited.size >= ENOUGH;
+  if (answeredAt) {
+    const waited = now - answeredAt;
+    if (waited < ANSWER_MS || (!enough && waited < LATEST_MS)) return;
+    clearInterval(checkJosie.timer);
+    entries.push(...later.shared);
+    entries.sort(bySite);
+    receive(later.sharedMail);
+  } else if (!sentAgain && signalOpenedAt && enough && now - signalOpenedAt >= AGAIN_MS) {
+    sentAgain = true;
+    changePassword(entries.find((e) => e.id === SIGNAL), later.again, later.againActivity);
+    receive(later.againMail);
+  }
 }
 
 async function load(path) {
@@ -250,43 +312,51 @@ async function load(path) {
 
 async function start() {
   const booted = new Promise((resolve) => { setTimeout(resolve, BOOT_MS); });
-  [ui, entries, mail] = await Promise.all([
-    load('content/ui.json'), load('content/entries.json'), load('content/notification.json')
+  let content;
+  let notifications;
+  [ui, content, notifications] = await Promise.all([
+    load('content/ui.json'), load('content/entries.json'), load('content/notifications.json')
   ]);
+  entries = content.entries.sort(bySite);
+  later = { ...content, sharedMail: notifications.shared, againMail: notifications.again };
+  mails = notifications.received;
 
-  document.title = ui.pageTitle || (DRAFT ? 'pageTitle' : '');
-  $('page-title').replaceChildren(valueOf(ui, 'pageTitle'));
-  $('page-title').hidden = !ui.pageTitle && !(DRAFT && 'pageTitle' in ui);
+  document.title = ui.pageTitle;
+  $('page-title').textContent = ui.pageTitle;
+  $('account').textContent = ui.account;
   $('boot-label').textContent = ui.starting;
   $('open-mail-label').textContent = ui.notification;
-  $('open-app-label').replaceChildren(valueOf(ui, 'pageTitle'));
+  $('open-app-label').textContent = ui.pageTitle;
   $('close-app').textContent = ui.close;
   $('search-label').textContent = ui.search;
   $('entries-nav').setAttribute('aria-label', ui.entries);
   $('detail-pane').setAttribute('aria-label', ui.details);
 
+  addEventListener('pointerdown', allowSound);
+  addEventListener('keydown', allowSound);
   $('search').addEventListener('input', drawList);
-  addEventListener('popstate', () => route(true));
+  addEventListener('popstate', route);
   // Escape in an entry goes back to its place in the list.
   $('detail-pane').addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || editing) return;
     if (phone.matches) go(event, '');
     else focusEntry(currentId);
   });
-
   $('open-app').addEventListener('click', (event) => go(event, ''));
   $('close-app').addEventListener('click', () => {
     history.pushState(null, '');
-    route(true);
+    route();
   });
-  $('open-mail').addEventListener('click', () => $('mail').showModal());
+  $('open-mail').addEventListener('click', showMail);
 
   // Every visit starts at the desktop, even after a reload.
   history.replaceState(null, '');
-  drawMail();
   await booted;
-  showDesktop();
+  $('boot').hidden = true;
+  $('bar').hidden = false;
+  route();
+  showMail();
+  checkJosie.timer = setInterval(checkJosie, 1000);
 }
 
-// ui.json may be what failed to load, so this message goes to the console only.
 start().catch((error) => console.error('Could not load the content files.', error));

@@ -1,0 +1,39 @@
+{
+  "received": [
+    {
+      "from": "Account Manager",
+      "when": "27/12/2026, 03:12",
+      "subject": "Josie changed a shared password",
+      "body": "Club Penguin\n\nIf this change is wrong, open the entry and edit it.",
+      "entry": "penguin"
+    },
+    {
+      "from": "Account Manager",
+      "when": "02/11/2026, 02:47",
+      "subject": "Josie changed a shared password",
+      "body": "Club Penguin",
+      "entry": "penguin"
+    },
+    {
+      "from": "Account Manager",
+      "when": "14/09/2026, 03:30",
+      "subject": "Josie changed a shared password",
+      "body": "Club Penguin",
+      "entry": "penguin"
+    }
+  ],
+  "again": {
+    "from": "Account Manager",
+    "when": "Just now",
+    "subject": "Josie changed a shared password",
+    "body": "Club Penguin\n\nIf this change is wrong, open the entry and edit it.",
+    "entry": "penguin"
+  },
+  "shared": {
+    "from": "Account Manager",
+    "when": "Just now",
+    "subject": "Josie shared 2 new entries with you",
+    "body": "Front door\nGareth work rota",
+    "entry": "door"
+  }
+}

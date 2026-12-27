@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
+  <title>Account Manager</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
@@ -28,6 +28,7 @@
   <main id="app" tabindex="-1" hidden>
     <div id="title-bar">
       <h1 id="page-title"></h1>
+      <p id="account"></p>
       <button type="button" id="close-app"></button>
     </div>
     <section id="list-pane">
@@ -40,7 +41,7 @@
     </section>
     <section id="detail-pane"></section>
   </main>
-  <dialog id="mail" aria-labelledby="mail-subject" aria-describedby="mail-body"></dialog>
+  <dialog id="mail"></dialog>
   <p id="announce" class="sr-only" role="status"></p>
 </body>
 </html>

@@ -1,79 +1,166 @@
-[
-  {
-    "id": "entry-01",
-    "site": "yahoo.co.in",
-    "username": "pongu99",
-    "recoveryContact": "swapna.mukherjee@yahoo.in",
-    "created": "03/05/2004"
-  },
-  {
-    "id": "entry-02",
-    "site": "icici.bank.in",
-    "username": "durgadurga33",
-    "password": "jzVnDJFzb]DuwoBJ1G8",
-    "securityQuestions": [
-      {
-        "question": "What is your mother's maiden name?",
-        "answer": "Swapna Chatterjee"
-      }
-    ],
-    "recoveryContact": "ghoshaan@gmail.com",
-    "lastChanged": "20/12/2024",
-    "notes": "Rijula's account"
-  },
-  {
-    "id": "entry-03",
-    "site": "withpersona.com",
-    "lastChanged": "29/06/2026",
-    "notes": "Passkey saved to device"
-  },
-  {
-    "id": "entry-04",
-    "site": "thecenteroregon.followmyhealth.com",
-    "username": "ghoshaan@gmail.com",
-    "password": "the usual",
-    "recoveryContact": "demeter.anderson@reed.edu",
-    "created": "09/11/2021"
-  },
-  {
-    "id": "entry-05",
-    "site": "verifyhim.com",
-    "username": "shaanjahan",
-    "password": "o9nU50i",
-    "recoveryContact": "",
-    "created": "04/09/2018"
-  },
-  {
-    "id": "entry-06",
-    "site": "universal-credit.service.gov.uk",
-    "username": "shaanjahan",
-    "password": "CvLM64oCk6ZBVTW7",
-    "securityQuestions": [
-      {
-        "question": "What is your mother's maiden name?",
-        "answer": "Rijula Mukherjee"
-      }
-    ],
-    "created": "27/06/2023"
-  },
-  {
-    "id": "entry-07",
-    "site": "tacobell.com",
-    "username": "shaanjahan",
-    "password": "the usual",
-    "created": "21/01/2019"
-  },
-  {
-    "id": "entry-08",
-    "site": "apply.commonapp.org",
-    "username": "ghoshaan@gmail.com",
-    "password": "0nward$!",
-    "created": "31/10/2017"
-  },
-  {
-    "id": "entry-09",
-    "site": "archiveofourown.org",
-    "username": "shaanjahan",
-    "password": "0hodPPU0*J+KAHH"
-  }
-]
+{
+  "entries": [
+    {
+      "id": "boiler",
+      "site": "Boiler cover",
+      "policyNumber": "HC204417",
+      "expires": "03/10/2027",
+      "activity": [
+        "04/10/2026. Expiry date changed by Ruth, Ruth's laptop",
+        "03/10/2023. Added by Ruth, Ruth's laptop"
+      ]
+    },
+    {
+      "id": "penguin",
+      "site": "Club Penguin",
+      "username": "ruth_and_josie",
+      "password": "waddle11",
+      "previous": [
+        {
+          "password": "waddle10",
+          "until": "27/12/2026"
+        },
+        {
+          "password": "waddle09",
+          "until": "02/11/2026"
+        },
+        {
+          "password": "waddle08",
+          "until": "14/09/2026"
+        }
+      ],
+      "activity": [
+        "27/12/2026, 03:12. Password changed by Josie, Android tablet",
+        "02/11/2026, 02:47. Password changed by Josie, Android tablet",
+        "14/09/2026, 03:30. Password changed by Josie, Android tablet",
+        "12/08/2019. Added by Josie, Josie's phone"
+      ],
+      "notes": "Site shut down in 2017. Josie won't let me delete this."
+    },
+    {
+      "id": "council",
+      "site": "Council tax",
+      "username": "ruth.harker",
+      "password": "Wq7-hebi-19Tz",
+      "activity": [
+        "02/04/2022. Added by Ruth, Ruth's laptop"
+      ],
+      "notes": "Single person discount from 01/04/2022."
+    },
+    {
+      "id": "mobile",
+      "site": "Mobile plan",
+      "username": "ruth.harker",
+      "password": "nK3-pavo-82Jd",
+      "activity": [
+        "11/02/2025. Notes changed by Ruth, Ruth's laptop",
+        "12/08/2019. Added by Ruth, Ruth's laptop"
+      ],
+      "notes": "Ruth 07700 900163\nJosie 07700 900082, left the plan 03/02/2025. Number not in use."
+    },
+    {
+      "id": "parcel",
+      "site": "Birthday parcel",
+      "trackingNumber": "JH 4402 7718 GB",
+      "activity": [
+        "23/05/2025. Notes changed by Ruth, Ruth's laptop",
+        "12/05/2025. Added by Ruth, Ruth's laptop"
+      ],
+      "notes": "For Josie. Sent 12/05/2025.\nReturned 23/05/2025, no longer at address."
+    },
+    {
+      "id": "police",
+      "site": "Police 101",
+      "reference": "0602-3318",
+      "activity": [
+        "09/06/2025. Notes changed by Ruth, Ruth's laptop",
+        "02/06/2025. Added by Ruth, Ruth's laptop"
+      ],
+      "notes": "Welfare check on Josie, asked for 02/06/2025.\n09/06/2025. Seen at the door, partner present, said she was fine. Closed. They can't give me the address."
+    },
+    {
+      "id": "railcard",
+      "site": "Railcard",
+      "railcardNumber": "TT7 204 9186",
+      "expires": "30/06/2025",
+      "activity": [
+        "01/07/2024. Expiry date changed by Ruth, Ruth's phone",
+        "30/06/2021. Added by Ruth, Ruth's phone"
+      ],
+      "notes": "Two Together, R Harker and J Harker. Only valid if we're both travelling."
+    },
+    {
+      "id": "josie-bank",
+      "site": "Josie bank",
+      "username": "josie.harker",
+      "password": "Puffin!1405",
+      "recoveryContact": "Gareth Pryce, partner\nUntil 19/01/2025: Ruth Harker, sister",
+      "activity": [
+        "19/01/2025. Recovery contact changed by Josie, Josie's phone",
+        "12/08/2019. Added by Josie, Josie's phone"
+      ]
+    },
+    {
+      "id": "josie-email",
+      "site": "Josie email",
+      "username": "josie.harker",
+      "password": "Puffin!97",
+      "recoveryContact": "Gareth Pryce, partner\nUntil 22/01/2025: Ruth Harker, sister",
+      "attempts": [
+        "11/02/2025, 21:14. Ruth's laptop. Wrong password",
+        "11/02/2025, 21:15. Ruth's laptop. Wrong password",
+        "24/05/2025, 08:02. Ruth's laptop. Account closed"
+      ],
+      "activity": [
+        "22/01/2025. Recovery contact changed by Josie, Josie's phone",
+        "12/08/2019. Added by Josie, Josie's phone"
+      ]
+    },
+    {
+      "id": "josie-gp",
+      "site": "Josie GP",
+      "username": "josie.harker",
+      "password": "Puffin!97",
+      "nextOfKin": "Gareth Pryce, partner\nUntil 22/01/2025: Ruth Harker, sister",
+      "activity": [
+        "22/01/2025. Next of kin changed by Josie, Josie's phone",
+        "04/03/2020. Added by Josie, Josie's phone"
+      ],
+      "notes": "Repeat prescription, inhaler. Order by the 20th."
+    },
+    {
+      "id": "josie-payslips",
+      "site": "Josie payslips",
+      "username": "J.HARKER",
+      "password": "Puffin!2022",
+      "activity": [
+        "28/03/2025. Sign-in disabled by employer",
+        "05/09/2022. Added by Josie, Josie's phone"
+      ],
+      "notes": "Last working day 28/03/2025."
+    }
+  ],
+  "shared": [
+    {
+      "id": "door",
+      "site": "Front door",
+      "address": "Flat 3, 41 Canal Terrace, Keighley",
+      "code": true,
+      "password": "2097",
+      "activity": [
+        "Just now. Added by Josie, Android tablet"
+      ]
+    },
+    {
+      "id": "rota",
+      "site": "Gareth work rota",
+      "username": "g.pryce",
+      "password": "Bantams1911",
+      "activity": [
+        "Just now. Added by Josie, Android tablet"
+      ]
+    }
+  ],
+  "again": "waddle12",
+  "againActivity": "Just now. Password changed by Josie, Android tablet"
+}

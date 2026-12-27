@@ -129,3 +129,22 @@ dd { min-height: 1.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
   .back { display: inline-flex; align-items: center; min-height: 2.75rem; padding-right: 1rem; color: var(--accent); }
   .field { grid-template-columns: 1fr; }
 }
+
+/* Additions for this piece */
+.changed { font-size: .875rem; color: var(--muted); }
+#account { margin: 0 auto 0 0; font-size: .875rem; color: var(--muted); }
+#entries a { padding-block: .625rem; }
+.rows { margin: 0; padding: 0; list-style: none; white-space: normal; }
+.rows li + li { margin-top: .5rem; }
+.history li { padding: .625rem 0; border-top: 1px solid var(--line); }
+.history li + li { margin-top: 0; }
+.history .said { display: block; }
+.history .meta { display: block; font-size: .875rem; color: var(--muted); }
+#mail { align-content: center; gap: 3rem; }
+.message { margin-block: 0; }
+.message + .message { padding-top: 2rem; border-top: 1px solid var(--line); }
+.mail-end { width: 100%; max-width: 40rem; margin-inline: auto; }
+.message button { margin-top: 1rem; }
+.edit { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; width: 100%; white-space: normal; }
+.edit label { flex: 1 1 100%; font-size: .875rem; color: var(--muted); }
+.edit input { flex: 1 1 12rem; min-width: 0; min-height: 2.75rem; padding: 0 .625rem; border: 1px solid #868e97; border-radius: 4px; background: #fff; }
