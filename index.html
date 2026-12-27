@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="app" hidden>
+    <section id="list-pane">
+      <h1 id="page-title"></h1>
+      <div id="tools" role="search">
+        <label for="search" id="search-label"></label>
+        <input id="search" type="search" autocomplete="off" spellcheck="false">
+        <label for="sort" id="sort-label"></label>
+        <select id="sort">
+          <option value="name"></option>
+          <option value="changed"></option>
+        </select>
+      </div>
+      <p id="no-results" role="status"></p>
+      <nav id="entries-nav"><ul id="entries"></ul></nav>
+    </section>
+    <section id="detail-pane"></section>
+  </main>
+  <p id="announce" class="sr-only" role="status"></p>
+</body>
+</html>

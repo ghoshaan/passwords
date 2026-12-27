@@ -1,0 +1,102 @@
+:root {
+  color-scheme: light;
+  --text: #1f2328;
+  --muted: #59626c;
+  --line: #d5d9de;
+  --panel: #f5f6f7;
+  --accent: #245a9c;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: #fff;
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+    "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", "Nirmala UI", Vrinda, sans-serif;
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.draft { color: var(--muted); font-weight: 400; }
+
+/* Layout */
+#app { display: grid; grid-template-columns: minmax(16rem, 22rem) 1fr; height: 100vh; height: 100dvh; }
+#list-pane { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--panel); }
+#entries-nav { flex: 1; min-height: 0; overflow-y: auto; }
+#detail-pane { min-width: 0; overflow-y: auto; padding: 1.5rem 2rem; }
+
+/* List */
+h1 { margin: 0; padding: .75rem 1rem 0; font-size: 1rem; font-weight: 600; }
+#tools { display: grid; grid-template-columns: auto 1fr; gap: .5rem .75rem; align-items: center; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+#tools label { font-size: .875rem; }
+#tools input, #tools select { width: 100%; min-width: 0; min-height: 2.75rem; padding: 0 .625rem; border: 1px solid #868e97; border-radius: 4px; background: #fff; }
+#no-results { margin: 0; padding: 0 1rem; }
+#no-results:not(:empty) { padding-block: 1rem; }
+
+#entries { margin: 0; padding: 0; list-style: none; }
+#entries a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: .75rem;
+  min-height: 3.75rem;
+  padding: .5rem 1rem;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+#entries a:hover { background: #e9ecef; }
+#entries a[aria-current] { background: #dfe8f3; box-shadow: inset 4px 0 var(--accent); }
+#entries a:focus-visible { outline-offset: -3px; }
+.site, .user { grid-column: 1; min-height: 1.5em; overflow-wrap: anywhere; }
+.site { font-weight: 600; }
+.user { font-size: .875rem; color: var(--muted); }
+#entries .status { grid-column: 2; grid-row: 1; }
+#entries .id { grid-column: 2; grid-row: 2; font-size: .875rem; }
+.status { font-size: .875rem; color: var(--muted); }
+
+/* Detail */
+.back { display: none; }
+h2 { min-height: 1.4em; margin: 0 0 .5rem; font-size: 1.375rem; line-height: 1.4; overflow-wrap: anywhere; }
+p.status { margin: 0 0 .5rem; }
+dl, dd { margin: 0; }
+.fields { max-width: 44rem; }
+.field { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0 1rem; padding: .75rem 0; border-top: 1px solid var(--line); }
+dt { font-size: .875rem; line-height: 1.5rem; color: var(--muted); }
+dd { min-height: 1.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.secret { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.secret .value { flex: 1 1 8rem; min-width: 0; }
+.password .value { font-family: ui-monospace, Menlo, Consolas, "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", "Nirmala UI", monospace; }
+.password .draft { font-family: system-ui, sans-serif; }
+.secret button { min-width: 4.5rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid #868e97; border-radius: 4px; background: #fff; cursor: pointer; }
+.secret button:hover { background: #e9ecef; }
+
+.sub { margin: 0; padding: 0; list-style: none; white-space: normal; }
+.sub li + li { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+.sub dl > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 .75rem; }
+
+/* Phone: the list opens into the detail view */
+@media (max-width: 700px) {
+  #app { display: block; height: auto; }
+  #list-pane { border-right: 0; }
+  #entries-nav { overflow: visible; }
+  #detail-pane { display: none; padding: .5rem 1rem 2rem; }
+  .open #list-pane { display: none; }
+  .open #detail-pane { display: block; }
+  .back { display: inline-flex; align-items: center; min-height: 2.75rem; padding-right: 1rem; color: var(--accent); }
+  .field { grid-template-columns: 1fr; }
+}
