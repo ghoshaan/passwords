@@ -1,6 +1,6 @@
 # Password manager piece: project brief
 
-An interactive piece of creative writing in the form of a web page that resembles a password manager. The reader pieces together a life and a family from saved logins. It will be hosted on GitHub Pages.
+An interactive piece of creative writing in the form of a web page that resembles a password manager. The reader pieces together a story from saved logins. It will be hosted on GitHub Pages.
 
 This file is for the author and for any coding assistant working in this repo.
 
@@ -19,28 +19,13 @@ This file is for the author and for any coding assistant working in this repo.
 - The page resembles a password manager and is interactive.
 - Logins, passwords and security details stand for themselves, with as little explanation as possible.
 - Real details are disguised without losing what matters about them.
-- The page opens on a PIN screen. The PIN is 1999.
+- The page simulates a desktop. It starts with a brief spinner, then an email notification fills the screen: an unsuccessful login attempt. It lives at `content/notification.json`. The reader can only dismiss it.
+- Dismissing it shows a desktop with one app, the password manager. The notification can be reopened at any time from the bar at the top.
+- There is no PIN and no logout after inactivity.
 - Showing a password reveals prose, not a password. The `password` field in `entries.json` holds that prose.
-- After the reader has opened 4 different entries, an email notification pops up: an unsuccessful login attempt at a bank that is not on the page. The author will write it in `content/notification.json`.
-- After 2 minutes without activity, the page returns to the PIN screen with a logged-out message (`loggedOut` in `ui.json`, wording to be refined).
 - A search with no match just says "No results".
-- The wider writing leans towards prose and dialogue, with a few poetic lines.
 
 So do not add an introduction, an "about" panel, tooltips that interpret, or a content summary unless the author asks.
-
-## Proposed, not decided
-
-Build these as simple defaults that are easy to change.
-
-- **Size:** 15 to 20 entries.
-- **Order:** alphabetical, which hides the chronology and leaves the reader to rebuild it. The reader may be able to re-sort by last changed.
-- **Fields as storytelling:** hint, last changed, recovery contact, failed attempts and notes can each carry part of the story. Notes can hold speech.
-- **Several accounts on one site** sit together as separate entries.
-- **Absence counts:** an entry can be empty, deleted or unavailable. Show that plainly, without explaining it.
-
-Question for the author:
-
-1. Is there an ending, or does the reader simply stop?
 
 ## Suggested structure
 
@@ -104,10 +89,7 @@ One entry in `content/entries.json`. Every field except `id` is optional:
 
 - **Nothing on the page is truly hidden.** Anyone can read masked passwords, locked entries and unused fields in the source files. If it must stay secret, it cannot be in the repo.
 - **Git keeps history.** Deleting a real detail later does not remove it from earlier commits. Disguise before the first commit, and keep real material in `private/`.
-- Never use a real password, security answer, email address or account number, even an old one.
-- Invent replacements for small or local organisations, employers, clinics, colleges and banks. A combination of ordinary sites can identify someone too.
-- If the reader is asked to type anything, do not store or send it. Make clear that a real password should not be entered.
-- Before each publish, search the whole repo for real names and details.
+- Assume no password or email in `/entries.json/` is real.
 
 ## Running and publishing
 
@@ -115,6 +97,3 @@ One entry in `content/entries.json`. Every field except `id` is optional:
 - To publish, go to the repo's Settings, then Pages, and deploy from the `main` branch, root folder.
 - This file will be public too if it is in a published folder.
 
-## First prompt for the coding assistant
-
-> Read AGENTS.md. Create the structure and the first version it describes, with blank entries only. Create `.gitignore` before anything else. Do not write any copy. Then ask me the five open questions.

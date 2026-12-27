@@ -1,10 +1,8 @@
 {
   "pageTitle": "Account Manager",
-  "pin": "PIN",
-  "pinNote": "YYYY",
-  "unlock": "Unlock",
-  "wrongPin": "Incorrect PIN",
-  "loggedOut": "You have been logged out for security",
+  "starting": "Starting",
+  "notification": "Notification",
+  "close": "Close",
   "dismiss": "Dismiss",
   "search": "Search",
   "entries": "Entries",

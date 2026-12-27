@@ -5,10 +5,7 @@
 // Fields missing from an entry are never shown.
 const DRAFT = false;
 
-const PIN = '1999'; // readable by anyone who looks at this file
-const IDLE_MS = 2 * 60 * 1000; // no activity for this long returns to the PIN screen
-const MAIL_AFTER = 4; // different entries opened before the email notification
-const MAIL_DELAY_MS = 1500;
+const BOOT_MS = 2000; // how long the start-up spinner shows
 
 const FIELDS = [
   'username', 'password', 'securityQuestions', 'recoveryContact',
@@ -22,10 +19,6 @@ let ui = {};
 let entries = [];
 let currentId = '';
 let mail = {};
-let mailState = 'waiting'; // then 'open', then 'dismissed': once per page load
-let locked = true;
-let lastActive = 0;
-const opened = new Set();
 
 function el(tag, className, ...children) {
   const node = document.createElement(tag);
@@ -190,17 +183,22 @@ function focusEntry(id) {
   if (link) link.focus();
 }
 
-// The open entry lives in the browser's history, not the address, so the back
-// button works on a phone and the entry's id is never shown.
+// Whether the app is open, and at which entry, lives in the browser's history,
+// not the address, so the back button works on a phone and the entry's id is
+// never shown. No state means the desktop.
 function go(event, id) {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return; // new tab or window
   event.preventDefault();
-  if (id !== currentId) history.pushState({ id }, '');
+  if (id !== currentId || !history.state?.app) history.pushState({ app: true, id }, '');
   route(true);
 }
 
 function route(moveFocus) {
-  if (locked) return;
+  const running = Boolean(history.state?.app);
+  const wasRunning = !$('app').hidden;
+  $('app').hidden = !running;
+  $('desktop').hidden = running;
+  if (!running) $('search').value = '';
   const id = history.state?.id;
   const entry = entries.find((e) => e.id === id);
   const previous = currentId;
@@ -208,91 +206,40 @@ function route(moveFocus) {
   document.body.classList.toggle('open', Boolean(entry));
   drawList();
   drawDetail(entry);
-  if (entry) {
-    opened.add(entry.id);
-    if (opened.size === MAIL_AFTER && mailState === 'waiting') {
-      mailState = 'due';
-      setTimeout(() => { mailState = 'open'; drawMail(); }, MAIL_DELAY_MS);
-    }
-  }
   if (!moveFocus) return;
-  if (entry) {
+  if (!running) {
+    $('open-app').focus();
+  } else if (entry) {
     if (phone.matches) scrollTo(0, 0);
     $('detail-pane').querySelector('h2').focus();
+  } else if (!wasRunning) {
+    $('app').focus();
   } else {
     focusEntry(previous);
   }
 }
 
-// The email notification. It waits for the reader to dismiss it, and if the
-// page locks first it is still there after unlocking.
+// The email notification fills the screen. It is a modal dialog, so nothing
+// behind it can be reached until it is dismissed, and focus then returns to
+// wherever the reader was.
 function drawMail() {
-  const written = Object.values(mail).some(Boolean);
-  if (locked || mailState !== 'open' || (!written && !DRAFT)) {
-    $('mail').replaceChildren();
-    return;
-  }
-  const dismiss = button(ui.dismiss, () => {
-    mailState = 'dismissed';
-    drawMail();
-    ($('detail-pane').querySelector('h2') || $('app')).focus();
-  });
+  const line = (name) => {
+    const node = el('p', name, valueOf(mail, name));
+    node.id = `mail-${name}`;
+    return node;
+  };
   $('mail').replaceChildren(el('div', 'message',
-    el('p', 'from', valueOf(mail, 'from')),
-    el('p', 'when', valueOf(mail, 'when')),
-    el('p', 'subject', valueOf(mail, 'subject')),
-    el('p', 'body', valueOf(mail, 'body')),
-    dismiss));
+    line('from'), line('when'), line('subject'), line('body'),
+    button(ui.dismiss, () => $('mail').close())));
 }
 
-function lock(message) {
-  locked = true;
-  currentId = '';
-  document.body.classList.remove('open');
-  // Close the open entry and forget the search, so nothing stays revealed.
-  history.replaceState(null, '', location.pathname + location.search);
-  $('search').value = '';
-  drawDetail(null);
-  showLock(message);
-}
-
-function showLock(message) {
-  $('app').hidden = true;
-  drawMail();
-  $('logged-out').replaceChildren(text(message));
-  $('pin-error').textContent = '';
-  $('pin').value = '';
-  $('lock').hidden = false;
-  $('pin').focus();
-}
-
-function unlock(event) {
-  event.preventDefault();
-  const right = $('pin').value.trim() === PIN;
-  $('pin').value = '';
-  $('pin-error').textContent = '';
-  if (!right) {
-    setTimeout(() => { $('pin-error').textContent = ui.wrongPin; }, 50);
-    $('pin').focus();
-    return;
-  }
-  locked = false;
-  lastActive = Date.now();
-  $('lock').hidden = true;
-  $('app').hidden = false;
-  $('app').focus();
-  route(Boolean(history.state?.id));
-  drawMail();
-}
-
-// Compares clock times, so it still holds after the tab or computer sleeps.
-function checkIdle() {
-  if (!locked && Date.now() - lastActive >= IDLE_MS) lock(ui.loggedOut);
-}
-
-function active() {
-  checkIdle();
-  lastActive = Date.now();
+function showDesktop() {
+  $('boot').hidden = true;
+  $('bar').hidden = false;
+  route(true);
+  // An unwritten notification is skipped, except in draft mode.
+  if (DRAFT || Object.values(mail).some(Boolean)) $('mail').showModal();
+  else $('open-mail').hidden = true;
 }
 
 async function load(path) {
@@ -302,6 +249,7 @@ async function load(path) {
 }
 
 async function start() {
+  const booted = new Promise((resolve) => { setTimeout(resolve, BOOT_MS); });
   [ui, entries, mail] = await Promise.all([
     load('content/ui.json'), load('content/entries.json'), load('content/notification.json')
   ]);
@@ -309,11 +257,10 @@ async function start() {
   document.title = ui.pageTitle || (DRAFT ? 'pageTitle' : '');
   $('page-title').replaceChildren(valueOf(ui, 'pageTitle'));
   $('page-title').hidden = !ui.pageTitle && !(DRAFT && 'pageTitle' in ui);
-  $('lock-title').replaceChildren(valueOf(ui, 'pageTitle'));
-  $('lock-title').hidden = $('page-title').hidden;
-  $('pin-label').textContent = ui.pin;
-  $('pin-note').replaceChildren(valueOf(ui, 'pinNote'));
-  $('unlock').textContent = ui.unlock;
+  $('boot-label').textContent = ui.starting;
+  $('open-mail-label').textContent = ui.notification;
+  $('open-app-label').replaceChildren(valueOf(ui, 'pageTitle'));
+  $('close-app').textContent = ui.close;
   $('search-label').textContent = ui.search;
   $('entries-nav').setAttribute('aria-label', ui.entries);
   $('detail-pane').setAttribute('aria-label', ui.details);
@@ -327,14 +274,18 @@ async function start() {
     else focusEntry(currentId);
   });
 
-  $('pin-form').addEventListener('submit', unlock);
-  for (const type of ['pointerdown', 'pointermove', 'keydown', 'input', 'wheel', 'touchmove', 'scroll']) {
-    addEventListener(type, active, { capture: true, passive: true });
-  }
-  document.addEventListener('visibilitychange', checkIdle);
-  setInterval(checkIdle, 1000);
+  $('open-app').addEventListener('click', (event) => go(event, ''));
+  $('close-app').addEventListener('click', () => {
+    history.pushState(null, '');
+    route(true);
+  });
+  $('open-mail').addEventListener('click', () => $('mail').showModal());
 
-  showLock('');
+  // Every visit starts at the desktop, even after a reload.
+  history.replaceState(null, '');
+  drawMail();
+  await booted;
+  showDesktop();
 }
 
 // ui.json may be what failed to load, so this message goes to the console only.
