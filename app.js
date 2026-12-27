@@ -1,9 +1,9 @@
 'use strict';
 
-// true: unwritten text shows its own field name in grey, and fields missing
-// from an entry show as "name (missing)".
-// false: empty fields are blank rows, and missing fields are not shown.
-const DRAFT = true;
+// true: fields that are present but empty show their own name in grey.
+// false: they are blank rows.
+// Fields missing from an entry are never shown.
+const DRAFT = false;
 
 const PIN = '1999'; // readable by anyone who looks at this file
 const IDLE_MS = 2 * 60 * 1000; // no activity for this long returns to the PIN screen
@@ -11,17 +11,13 @@ const MAIL_AFTER = 4; // different entries opened before the email notification
 const MAIL_DELAY_MS = 1500;
 
 const FIELDS = [
-  'username', 'password', 'hint', 'securityQuestions', 'recoveryContact',
-  'created', 'lastChanged', 'attempts', 'notes'
+  'username', 'password', 'securityQuestions', 'recoveryContact',
+  'created', 'lastChanged', 'notes'
 ];
-const LISTS = {
-  securityQuestions: ['question', 'answer'],
-  attempts: ['when', 'where', 'result']
-};
 const MASK = '••••••••••'; // fixed length, so it says nothing about the password
 
 const $ = (id) => document.getElementById(id);
-const phone = matchMedia('(max-width: 700px)');
+const phone = matchMedia('(max-width: 820px)');
 let ui = {};
 let entries = [];
 let currentId = '';
@@ -59,8 +55,8 @@ function text(value) {
 function valueOf(object, name) {
   const value = object[name];
   if (value !== undefined && value !== null && value !== '') return text(value);
-  if (!DRAFT) return '';
-  return el('span', 'draft', name in object ? name : `${name} (missing)`);
+  if (!DRAFT || !(name in object)) return '';
+  return el('span', 'draft', name);
 }
 
 function button(label, onClick) {
@@ -116,13 +112,11 @@ function secret(object, name, label, canCopy) {
   return row;
 }
 
-function subList(entry, name) {
-  const items = entry[name];
-  if (!Array.isArray(items) || !items.length) return valueOf({ ...entry, [name]: name in entry ? '' : undefined }, name);
+function questionList(items) {
   return el('ul', 'sub', ...items.map((item) => {
     const dl = el('dl', '');
-    for (const part of LISTS[name]) {
-      if (!(part in item) && !DRAFT) continue;
+    for (const part of ['question', 'answer']) {
+      if (!(part in item)) continue;
       const content = part === 'answer' ? secret(item, part, ui[part], false) : valueOf(item, part);
       dl.append(el('div', '', el('dt', '', ui[part]), el('dd', '', content)));
     }
@@ -130,40 +124,40 @@ function subList(entry, name) {
   }));
 }
 
-function statusText(entry) {
-  return { locked: ui.statusLocked, deleted: ui.statusDeleted }[entry.status] || '';
-}
-
 function drawList() {
   const query = $('search').value.trim().toLocaleLowerCase();
-  // Only what the list itself shows is searched, so a search cannot give away
-  // a hidden password or answer.
-  const found = entries.filter((entry) => !query ||
-    [entry.site, entry.username].some((v) => String(v || '').toLocaleLowerCase().includes(query)));
+  // Only the site is searched, because it is all the list shows. A search
+  // cannot give away anything else.
+  const found = entries.filter((entry) =>
+    String(entry.site || '').toLocaleLowerCase().includes(query));
 
-  // Entries with nothing to sort by go last, in file order.
-  const byDate = $('sort').value === 'changed';
-  const key = (entry) => String((byDate ? entry.sortDate : entry.site) || '');
-  found.sort((a, b) => {
-    const x = key(a);
-    const y = key(b);
-    if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1);
-    return byDate ? y.localeCompare(x) : x.localeCompare(y, undefined, { sensitivity: 'base' });
-  });
+  // Alphabetical by site.
+  found.sort((a, b) =>
+    String(a.site || '').localeCompare(String(b.site || ''), undefined, { sensitivity: 'base' }));
 
   $('entries').replaceChildren(...found.map((entry) => {
-    const link = el('a', '',
-      el('span', 'site', valueOf(entry, 'site')),
-      el('span', 'user', valueOf(entry, 'username')));
-    link.href = `#${encodeURIComponent(entry.id)}`;
+    const link = el('a', '');
+    link.append(el('span', 'site', valueOf(entry, 'site')));
+    link.href = '#';
     link.dataset.id = entry.id;
-    if (!entry.site && !DRAFT) link.prepend(el('span', 'sr-only', ui.noName));
-    if (statusText(entry)) link.append(el('span', 'status', statusText(entry)));
-    if (DRAFT) link.append(el('span', 'draft id', entry.id));
+    link.addEventListener('click', (event) => go(event, entry.id));
     if (entry.id === currentId) link.setAttribute('aria-current', 'true');
     return el('li', '', link);
   }));
   $('no-results').textContent = found.length ? '' : ui.noResults;
+}
+
+// The site as a link that opens in a new tab. A site that is not a web address
+// stays as plain text.
+function siteLink(entry) {
+  const site = String(entry.site || '').trim();
+  const address = /^https?:\/\//i.test(site) ? site : `https://${site}`;
+  if (!/^https?:\/\/[^\s/@]+\.[^\s/@.]+(\/\S*)?$/i.test(address) || !URL.canParse(address)) return valueOf(entry, 'site');
+  const link = el('a', '', text(entry.site));
+  link.href = address;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
 }
 
 function drawDetail(entry) {
@@ -174,22 +168,20 @@ function drawDetail(entry) {
   }
   const back = el('a', 'back', ui.back);
   back.href = '#';
-  const heading = el('h2', '', valueOf(entry, 'site'));
-  if (!entry.site && !DRAFT) heading.append(el('span', 'sr-only', ui.noName));
+  back.addEventListener('click', (event) => go(event, ''));
+  const heading = el('h2', '', siteLink(entry));
   heading.tabIndex = -1;
 
   const list = el('dl', 'fields');
   for (const name of FIELDS) {
-    if (!(name in entry) && !DRAFT) continue;
+    if (!(name in entry)) continue;
     let content;
     if (name === 'password') content = secret(entry, name, ui[name], true);
-    else if (name in LISTS) content = subList(entry, name);
+    else if (name === 'securityQuestions') content = questionList(entry[name]);
     else content = valueOf(entry, name);
     list.append(el('div', `field ${name}`, el('dt', '', ui[name]), el('dd', '', content)));
   }
-  pane.replaceChildren(back, heading);
-  if (statusText(entry)) pane.append(el('p', 'status', statusText(entry)));
-  pane.append(list);
+  pane.replaceChildren(back, heading, list);
   pane.scrollTop = 0;
 }
 
@@ -198,12 +190,18 @@ function focusEntry(id) {
   if (link) link.focus();
 }
 
-// The open entry lives in the address (#entry-01), so the browser's own back
-// button works on a phone.
+// The open entry lives in the browser's history, not the address, so the back
+// button works on a phone and the entry's id is never shown.
+function go(event, id) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return; // new tab or window
+  event.preventDefault();
+  if (id !== currentId) history.pushState({ id }, '');
+  route(true);
+}
+
 function route(moveFocus) {
   if (locked) return;
-  let id = location.hash.slice(1);
-  try { id = decodeURIComponent(id); } catch { /* use it as it is */ }
+  const id = history.state?.id;
   const entry = entries.find((e) => e.id === id);
   const previous = currentId;
   currentId = entry ? entry.id : '';
@@ -283,7 +281,7 @@ function unlock(event) {
   $('lock').hidden = true;
   $('app').hidden = false;
   $('app').focus();
-  route(Boolean(location.hash.slice(1)));
+  route(Boolean(history.state?.id));
   drawMail();
 }
 
@@ -310,26 +308,22 @@ async function start() {
 
   document.title = ui.pageTitle || (DRAFT ? 'pageTitle' : '');
   $('page-title').replaceChildren(valueOf(ui, 'pageTitle'));
-  $('page-title').hidden = !ui.pageTitle && !DRAFT;
+  $('page-title').hidden = !ui.pageTitle && !(DRAFT && 'pageTitle' in ui);
   $('lock-title').replaceChildren(valueOf(ui, 'pageTitle'));
   $('lock-title').hidden = $('page-title').hidden;
   $('pin-label').textContent = ui.pin;
   $('pin-note').replaceChildren(valueOf(ui, 'pinNote'));
   $('unlock').textContent = ui.unlock;
   $('search-label').textContent = ui.search;
-  $('sort-label').textContent = ui.sort;
-  $('sort').options[0].textContent = ui.sortName;
-  $('sort').options[1].textContent = ui.sortChanged;
   $('entries-nav').setAttribute('aria-label', ui.entries);
   $('detail-pane').setAttribute('aria-label', ui.details);
 
   $('search').addEventListener('input', drawList);
-  $('sort').addEventListener('change', drawList);
-  addEventListener('hashchange', () => route(true));
+  addEventListener('popstate', () => route(true));
   // Escape in an entry goes back to its place in the list.
   $('detail-pane').addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
-    if (phone.matches) location.hash = '';
+    if (phone.matches) go(event, '');
     else focusEntry(currentId);
   });
 

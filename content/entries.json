@@ -1,470 +1,78 @@
 [
   {
     "id": "entry-01",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
+    "site": "yahoo.co.in",
+    "username": "pongu99",
+    "recoveryContact": "swapna.mukherjee@yahoo.in",
+    "created": "03/05/2004"
   },
   {
     "id": "entry-02",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
+    "site": "icici.bank.in",
+    "username": "durgadurga33",
+    "password": "jzVnDJFzb]DuwoBJ1G8",
     "securityQuestions": [
       {
-        "question": "",
-        "answer": ""
+        "question": "What is your mother's maiden name?",
+        "answer": "Swapna Chatterjee"
       }
     ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
+    "recoveryContact": "ghoshaan@gmail.com",
+    "lastChanged": "20/12/2024"
   },
   {
     "id": "entry-03",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
+    "site": "withpersona.com",
+    "lastChanged": "29/06/2026",
+    "notes": "Passkey saved to device"
   },
   {
     "id": "entry-04",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
+    "site": "thecenteroregon.followmyhealth.com",
+    "username": "ghoshaan@gmail.com",
+    "password": "the usual",
+    "recoveryContact": "demeter.anderson@reed.edu",
+    "created": "09/11/2021"
   },
   {
     "id": "entry-05",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
+    "site": "verifyhim.com",
+    "username": "shaanjahan",
+    "password": "o9nU50i",
     "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
+    "created": "04/09/2018"
   },
   {
     "id": "entry-06",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
+    "site": "universal-credit.service.gov.uk",
+    "username": "shaanjahan",
+    "password": "CvLM64oCk6ZBVTW7",
     "securityQuestions": [
       {
-        "question": "",
-        "answer": ""
+        "question": "What is your mother's maiden name?",
+        "answer": "Rijula Mukherjee"
       }
     ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
+    "created": "27/06/2023"
   },
   {
     "id": "entry-07",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
+    "site": "tacobell.com",
+    "username": "shaanjahan",
+    "password": "the usual",
+    "created": "21/01/2019"
   },
   {
     "id": "entry-08",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
+    "site": "apply.commonapp.org",
+    "username": "ghoshaan@gmail.com",
+    "password": "0nward$!",
+    "created": "31/10/2017"
   },
   {
     "id": "entry-09",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
-  },
-  {
-    "id": "entry-10",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
-  },
-  {
-    "id": "entry-11",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
-  },
-  {
-    "id": "entry-12",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
-  },
-  {
-    "id": "entry-13",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
-  },
-  {
-    "id": "entry-14",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
-  },
-  {
-    "id": "entry-15",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
-  },
-  {
-    "id": "entry-16",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
-  },
-  {
-    "id": "entry-17",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
-  },
-  {
-    "id": "entry-18",
-    "site": "",
-    "username": "",
-    "password": "",
-    "hint": "",
-    "securityQuestions": [
-      {
-        "question": "",
-        "answer": ""
-      }
-    ],
-    "recoveryContact": "",
-    "created": "",
-    "lastChanged": "",
-    "sortDate": "",
-    "attempts": [
-      {
-        "when": "",
-        "where": "",
-        "result": ""
-      }
-    ],
-    "notes": "",
-    "status": "active"
+    "site": "archiveofourown.org",
+    "username": "shaanjahan",
+    "password": "0hodPPU0*J+KAHH"
   }
 ]
