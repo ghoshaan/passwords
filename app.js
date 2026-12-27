@@ -100,10 +100,23 @@ function rows(lines) {
   return el('ul', 'rows', ...lines.map((line) => el('li', '', line)));
 }
 
+// The time of the action, in the same form as the dates in the content files.
+function when(withTime = true) {
+  const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+  if (withTime) Object.assign(options, { hour: '2-digit', minute: '2-digit' });
+  return new Date().toLocaleString('en-GB', options);
+}
+
+// A content line that starts with the "Just now" label takes the time of the
+// action instead. Other lines are left as they are.
+function dated(line) {
+  return line.startsWith(ui.justNow) ? when() + line.slice(ui.justNow.length) : line;
+}
+
 function changePassword(entry, password, activity) {
-  entry.previous = [{ password: entry.password, until: ui.justNow.toLocaleLowerCase() }, ...(entry.previous || [])];
+  entry.previous = [{ password: entry.password, until: when(false) }, ...(entry.previous || [])];
   entry.password = password;
-  entry.activity.unshift(activity);
+  entry.activity.unshift(dated(activity));
 }
 
 // Swaps the masked password for a plain field, as a real one would.
@@ -235,8 +248,9 @@ function route() {
 function showMail() {
   const messages = mails.map((mail) => {
     const lines = ['from', 'when', 'subject', 'body'].map((name) => el('p', name, mail[name]));
-    const { site } = entries.find((e) => e.id === mail.entry);
-    return el('div', 'message', ...lines, button(`${ui.openEntry} ${site}`, (event) => {
+    const target = entries.find((e) => e.id === mail.entry);
+    if (!target) return el('div', 'message', ...lines);
+    return el('div', 'message', ...lines, button(`${ui.openEntry} ${target.site}`, (event) => {
       $('mail').close();
       go(event, mail.entry);
     }));
@@ -276,11 +290,22 @@ function chime(context) {
 }
 
 function receive(mail) {
-  mails.unshift(mail);
+  mails.unshift({ ...mail, when: when() });
   drawList();
   if (currentId === SIGNAL) drawDetail(entries.find((e) => e.id === SIGNAL));
   showMail();
   if (audio) chime(audio);
+}
+
+// Once both shared entries have been opened, closing the app for the last
+// time brings one notification. It is sent only once, and only once it has
+// been written (its subject is not empty).
+let exitSent = false;
+function checkExit() {
+  if (exitSent || !later.exitMail?.subject) return;
+  if (!visited.has('door') || !visited.has('rota')) return;
+  exitSent = true;
+  receive(later.exitMail);
 }
 
 // Josie can only see that the password has changed. If the reader changes it,
@@ -294,7 +319,7 @@ function checkJosie() {
     const waited = now - answeredAt;
     if (waited < ANSWER_MS || (!enough && waited < LATEST_MS)) return;
     clearInterval(checkJosie.timer);
-    entries.push(...later.shared);
+    entries.push(...later.shared.map((entry) => ({ ...entry, activity: entry.activity.map(dated) })));
     entries.sort(bySite);
     receive(later.sharedMail);
   } else if (!sentAgain && signalOpenedAt && enough && now - signalOpenedAt >= AGAIN_MS) {
@@ -318,7 +343,12 @@ async function start() {
     load('content/ui.json'), load('content/entries.json'), load('content/notifications.json')
   ]);
   entries = content.entries.sort(bySite);
-  later = { ...content, sharedMail: notifications.shared, againMail: notifications.again };
+  later = {
+    ...content,
+    sharedMail: notifications.shared,
+    againMail: notifications.again,
+    exitMail: notifications.exit
+  };
   mails = notifications.received;
 
   document.title = ui.pageTitle;
@@ -346,6 +376,7 @@ async function start() {
   $('close-app').addEventListener('click', () => {
     history.pushState(null, '');
     route();
+    checkExit();
   });
   $('open-mail').addEventListener('click', showMail);
 
