@@ -200,13 +200,9 @@
         { "question": "What was your first pet?", "answer": "blue puffle" }
       ],
       "recoveryContact": "Gareth Pryce, partner\nUntil 22/01/2025: Ruth Harker, sister",
-      "attempts": [
-        "11/02/2025, 21:14. Ruth's laptop. Wrong password",
-        "11/02/2025, 21:15. Ruth's laptop. Wrong password",
-        "11/02/2025, 21:19. Ruth's laptop. Security answer correct, code sent to recovery contact",
-        "24/05/2025, 08:02. Ruth's laptop. Account closed"
-      ],
+      "notes": "Old password, doesn't work.\nAccount closed 24/05/25",
       "activity": [
+        "24/05/2025. Notes changed by Ruth, Ruth's laptop",
         "22/01/2025. Recovery contact changed by Josie, Josie's phone",
         "12/08/2019. Added by Josie, Josie's phone"
       ]
