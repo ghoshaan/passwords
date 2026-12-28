@@ -4,7 +4,13 @@
       "from": "SkeletonKey",
       "when": "27/12/2026, 03:12",
       "subject": "Josie changed a shared password",
-      "body": "Club Penguin\n\nIf this change is wrong, open the entry and edit it."
+      "body": "Club Penguin\n\nOpen the entry to see its history."
+    },
+    {
+      "from": "SkeletonKey",
+      "when": "26/12/2026, 09:00",
+      "subject": "Sign in to stay on your family plan",
+      "body": "You last signed in on 09/06/2025. Sign in within 30 days to keep your login active, or you will be removed from the family plan."
     },
     {
       "from": "SkeletonKey",
@@ -23,14 +29,28 @@
     "from": "SkeletonKey",
     "when": "Just now",
     "subject": "Josie changed a shared password",
-    "body": "Club Penguin\n\nIf this change is wrong, open the entry and edit it."
+    "body": "Club Penguin\n\nOpen the entry to see its history."
   },
-  "shared": {
-    "from": "SkeletonKey",
-    "when": "Just now",
-    "subject": "Josie shared 2 new entries with you",
-    "body": "Front door\nGareth work rota"
-  },
+  "shared": [
+    {
+      "from": "SkeletonKey",
+      "when": "Just now",
+      "subject": "Josie added an entry",
+      "body": "Library card"
+    },
+    {
+      "from": "SkeletonKey",
+      "when": "Just now",
+      "subject": "Josie changed a shared entry",
+      "body": "Mobile plan"
+    },
+    {
+      "from": "SkeletonKey",
+      "when": "Just now",
+      "subject": "Josie changed a shared entry",
+      "body": "Railcard"
+    }
+  ],
   "exit": {
     "from": "SkeletonKey",
     "when": "Just now",

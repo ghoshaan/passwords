@@ -1,17 +1,17 @@
 'use strict';
 
 const BOOT_MS = 2000;    // how long the start-up spinner shows
-const ANSWER_MS = 10000; // from the reader's change to the shared entries
-const FINAL_MS = 10000;  // from opening both shared entries to the last notification
+const ANSWER_MS = 10000; // before each thing Josie does once the reader has answered
+const FINAL_MS = 10000;  // from opening everything Josie changed to the last notification
 const AGAIN_MS = 100000; // from opening the signal entry to one more change
-const ENOUGH = 5;        // entries to have opened before either can happen
-const LATEST_MS = 30000; // the answer comes by then, however few were opened
+const ENOUGH = 5;        // entries to have opened before that change
 const SIGNAL = 'penguin';
 
 const FIELDS = [
-  'username', 'address', 'policyNumber', 'trackingNumber', 'reference',
-  'railcardNumber', 'expires', 'password', 'previous', 'recoveryContact',
-  'nextOfKin', 'attempts', 'notes', 'activity'
+  'username', 'address', 'membershipNumber', 'policyNumber', 'policyholder',
+  'trackingNumber', 'reference', 'railcardNumber', 'expires', 'password',
+  'previous', 'securityQuestions', 'recoveryContact', 'nextOfKin', 'attempts',
+  'created', 'notes', 'activity'
 ];
 const MASK = '••••••••••'; // fixed length, so it says nothing about the password
 
@@ -163,6 +163,9 @@ function field(entry, name) {
   } else if (name === 'previous') {
     content = secret(entry, name, label, () => el('ul', 'rows history', ...entry.previous.map((item) =>
       el('li', '', el('span', 'said', item.password), el('span', 'meta', `${ui.until} ${item.until}`)))));
+  } else if (name === 'securityQuestions') {
+    content = el('div', '', ...content.map((item, i) => el('div', '', item.question,
+      secret(entry, `${name}${i}`, ui.answer, () => document.createTextNode(item.answer)))));
   } else if (Array.isArray(content)) {
     content = rows(content);
   }
@@ -174,7 +177,7 @@ function drawList() {
   // Only the names are searched, so a search gives nothing else away.
   const found = entries.filter((entry) => entry.site.toLocaleLowerCase().includes(query));
 
-  $('entries').replaceChildren(...found.map((entry) => {
+  const item = (entry) => {
     const link = el('a', '', el('span', 'site', entry.site));
     link.append(el('span', 'changed', entry.activity[0].split('. ')[0]));
     link.href = '#';
@@ -182,6 +185,11 @@ function drawList() {
     link.addEventListener('click', (event) => go(event, entry.id));
     if (entry.id === currentId) link.setAttribute('aria-current', 'true');
     return el('li', '', link);
+  };
+  // One section for each vault, in the order they have in ui.json.
+  $('entries').replaceChildren(...Object.entries(ui.vaults).flatMap(([vault, label]) => {
+    const own = found.filter((entry) => entry.vault === vault);
+    return own.length ? [el('h2', '', label), el('ul', '', ...own.map(item))] : [];
   }));
   $('no-results').textContent = found.length ? '' : ui.noResults;
 }
@@ -293,46 +301,91 @@ function chime(context) {
 function receive(mail) {
   mails.unshift({ ...mail, when: when() });
   drawList();
-  if (currentId === SIGNAL) drawDetail(entries.find((e) => e.id === SIGNAL));
+  if (currentId) drawDetail(entries.find((e) => e.id === currentId));
   showMail();
   if (audio) chime(audio);
 }
 
-// Once both shared entries have been opened, one last notification arrives
+// Once everything Josie changed has been opened, one last notification arrives
 // after a wait. It is sent only once, and only once it has been written (its
 // subject is not empty). Like the others, it does not arrive over an open
 // notification or while the reader is typing.
-let bothOpenedAt = 0;
+let allOpenedAt = 0;
 let exitSent = false;
+let sharedSent = 0;        // how many of the shared changes Josie has made
 function checkExit() {
-  if (exitSent || !later.exitMail?.subject) return;
-  if (!visited.has('door') || !visited.has('rota')) return;
-  bothOpenedAt ||= Date.now();
-  if ($('mail').open || editing || Date.now() - bothOpenedAt < FINAL_MS) return;
+  if (exitSent || sharedSent < later.shared.length || !later.exitMail?.subject) return;
+  if (!later.shared.every(({ id }) => visited.has(id))) return;
+  allOpenedAt ||= Date.now();
+  if ($('mail').open || editing || Date.now() - allOpenedAt < FINAL_MS) return;
   exitSent = true;
   receive(later.exitMail);
 }
 
-// Josie can only see that the password has changed. If the reader changes it,
-// she shares two entries. If not, she changes it once more. Neither arrives
+// An id already in the list changes that entry. Any other id is a new entry.
+// Either has to be opened, or opened again, before the last notification.
+function applyShared({ afterOpened, ...change }) {
+  const entry = entries.find((e) => e.id === change.id);
+  const activity = [...change.activity.map(dated), ...(entry?.activity || [])];
+  if (entry) Object.assign(entry, change, { activity });
+  else entries.push({ ...change, activity });
+  visited.delete(change.id);
+}
+
+// The next number up from any the signal entry has had.
+function nextPassword(entry) {
+  const stem = later.again.replace(/\d+$/, '');
+  const numbers = [entry, ...entry.previous]
+    .filter(({ password }) => password.startsWith(stem))
+    .map(({ password }) => Number(password.slice(stem.length)))
+    .filter(Number.isSafeInteger);
+  return stem + String(Math.max(0, ...numbers) + 1).padStart(2, '0');
+}
+
+function josieChangesPassword() {
+  const entry = entries.find((e) => e.id === SIGNAL);
+  changePassword(entry, nextPassword(entry), later.againActivity);
+  receive(later.againMail);
+}
+
+// How many of Josie's own entries have been opened, not counting new ones.
+function josieOpened() {
+  return entries.filter((e) => e.vault === 'josie' && visited.has(e.id)
+    && !later.shared.some(({ id }) => id === e.id)).length;
+}
+
+// Josie can only see that the password has changed. If the reader does not
+// change it, she changes it once more. If the reader does, she changes it back
+// up one, then makes the shared changes one at a time. Each waits until the
+// last has been opened, and enough of her entries have been. Nothing arrives
 // over an open notification or while the reader is typing.
-let sharedSent = false;
+let replied = false;
+let readyAt = 0;
 function checkJosie() {
-  if ($('mail').open || editing || sharedSent) return;
+  if ($('mail').open || editing) return;
   const now = Date.now();
-  const enough = visited.size >= ENOUGH;
-  if (answeredAt) {
-    const waited = now - answeredAt;
-    if (waited < ANSWER_MS || (!enough && waited < LATEST_MS)) return;
-    sharedSent = true;
-    entries.push(...later.shared.map((entry) => ({ ...entry, activity: entry.activity.map(dated) })));
-    entries.sort(bySite);
-    receive(later.sharedMail);
-  } else if (!sentAgain && signalOpenedAt && enough && now - signalOpenedAt >= AGAIN_MS) {
+  if (!answeredAt) {
+    if (sentAgain || !signalOpenedAt || visited.size < ENOUGH || now - signalOpenedAt < AGAIN_MS) return;
     sentAgain = true;
-    changePassword(entries.find((e) => e.id === SIGNAL), later.again, later.againActivity);
-    receive(later.againMail);
+    josieChangesPassword();
+    return;
   }
+  if (!replied) {
+    if (now - answeredAt < ANSWER_MS) return;
+    replied = true;
+    josieChangesPassword();
+    return;
+  }
+  const next = later.shared[sharedSent];
+  const last = later.shared[sharedSent - 1];
+  if (!next || (last && !visited.has(last.id)) || josieOpened() < next.afterOpened) return;
+  readyAt ||= now;
+  if (now - readyAt < ANSWER_MS) return;
+  readyAt = 0;
+  applyShared(next);
+  entries.sort(bySite);
+  receive(later.sharedMail[sharedSent]);
+  sharedSent += 1;
 }
 
 async function load(path) {

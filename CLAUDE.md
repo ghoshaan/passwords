@@ -8,7 +8,7 @@ This file is for the author and for any coding assistant working in this repo.
 
 **The author writes all the copy. The assistant never does, unless the author asks for it.**
 
-The current text (Ruth and Josie) was drafted by an assistant at the author's request. That was an exception. It is the author's to rewrite, and the rules below apply to any further work on it.
+The current text (Ruth and Josie) was drafted by an assistant at the author's request, and expanded the same way on 28/12/2026, with the author's original entries (commit fada0e8) as inspiration. That was an exception. It is the author's to rewrite, and the rules below apply to any further work on it.
 
 - Do not write, suggest in code, or fill in entries, usernames, passwords, hints, notes, security questions, alerts, titles or endings.
 - Leave unwritten text as an empty string. Never use invented sample content.
@@ -18,20 +18,27 @@ The current text (Ruth and Josie) was drafted by an assistant at the author's re
 
 ## The story
 
-Two sisters, Ruth and Josie Harker, share a vault. The reader is signed in as Ruth. Josie has been cut off by her partner, Gareth, and the vault is the only way she can still reach her sister. She changes the password of an account that no longer exists, hoping Ruth will notice.
+Two sisters, Ruth and Josie Harker, have shared a vault since 2019. The reader is signed in as Ruth, who has not opened it since 09/06/2025 and is back only because of an inactivity notice. Most of what she finds is Josie's life.
 
-The entries show the rest: recovery contacts changed to Gareth, a phone number that left the plan, a parcel returned, a welfare check closed.
+The vault is their own space. Gareth, Josie's partner, never acts in it. He shows only as damage to Josie's side: recovery contacts, a shop closed, a driving test cancelled.
+
+What the reader can work out:
+
+- The Club Penguin password goes up one on each sister's birthday (Josie 14/05, Ruth 02/11). Each does the other's.
+- Josie pays for the family plan, so the inactivity notice went to her too. "areyouthere" follows it by hours, and she covers it three minutes later.
+- "the usual" is the password on Josie's email.
 
 ## What the author has decided
 
 - The page resembles a password manager and is interactive.
-- **It must be believable.** Nobody holds a conversation in a password manager. Passwords are ordinary passwords, never sentences or messages. Notes are what people really keep: reference numbers, dates, reminders.
+- **It must be believable.** Nobody holds a conversation in a password manager. Passwords are ordinary passwords, never sentences or messages. Notes are what people really keep: reference numbers, dates, reminders. **Notes never tell the story.** They are short, functional and often missing. The story is in the dates, activity, contacts and gaps.
 - An entry has a password only if the real thing would. A parcel has a tracking number, a railcard has a number and an expiry date.
 - The story must be possible to work out. The first version was too hard to follow.
 - Real details are disguised without losing what matters about them.
-- The page simulates a desktop. It starts with a brief spinner, then notifications fill the screen: three changes to the same password since September. The reader can open the entry or dismiss them.
+- The page simulates a desktop. It starts with a brief spinner, then notifications fill the screen: three changes to the same password since September, and a notice that Ruth will be removed from the family plan unless she signs in. The reader can open the entry or dismiss them.
 - Dismissing them shows a desktop with one app, the password manager. The notifications can be reopened at any time from the bar at the top.
-- The reader answers by changing the Club Penguin password. Josie then shares two new entries: a front door and Gareth's work rota. That is the ending.
+- Entries are in three sections: Shared, Ruth, Josie. Reading them is the main activity. Ruth's section stays small, and nothing in it is later than 09/06/2025.
+- The reader answers by changing the Club Penguin password. Josie quickly puts it up one, so the reader knows she is there. She then adds a library card, puts her new number in the mobile plan and renews the railcard, one at a time. Each waits until the last has been opened and enough of her own entries have been read, so answering at once does not end the piece. Once all three have been opened, a last notification arrives. That is the ending.
 - If the reader does not answer, Josie changes the password once more, and nothing else happens.
 - A soft sound plays when a notification arrives during the visit. The ones waiting at the start are silent, because browsers block sound until the reader has clicked or pressed a key.
 - There is no PIN and no logout after inactivity.
@@ -59,35 +66,41 @@ private/              local drafts and real details, never committed
 `content/entries.json` has four parts:
 
 - `entries`: the entries at the start.
-- `shared`: the entries Josie adds after the reader answers.
-- `again` and `againActivity`: the password and activity line used if the reader does not answer.
+- `shared`: what Josie does after the reader answers. An `id` already in `entries` changes that entry, and only the fields given. Any other `id` is a new entry. They happen in order. `afterOpened` is how many of Josie's own entries must have been opened first. Each has its notification at the same place in `shared` in `content/notifications.json`.
+- `again` and `againActivity`: the password and activity line used when Josie changes the signal entry during the visit. The number at the end of the password goes up from the highest so far.
 
-An entry needs `id`, `site` and `activity`. Every other field is optional, and a missing field is not shown:
+An entry needs `id`, `vault`, `site` and `activity`. Every other field is optional, and a missing field is not shown:
 
 ```json
 {
   "id": "",
+  "vault": "",
   "site": "",
   "username": "",
   "address": "",
+  "membershipNumber": "",
   "policyNumber": "",
+  "policyholder": "",
   "trackingNumber": "",
   "reference": "",
   "railcardNumber": "",
   "expires": "",
   "password": "",
   "previous": [{ "password": "", "until": "" }],
+  "securityQuestions": [{ "question": "", "answer": "" }],
   "recoveryContact": "",
   "nextOfKin": "",
   "attempts": [""],
+  "created": "",
   "notes": "",
   "activity": [""]
 }
 ```
 
+- `vault` is `shared`, `ruth` or `josie`. The sections and their order are in `content/ui.json`.
 - `activity` is newest first. Each line starts with its date and a full stop, because the list shows the text before the first full stop.
 - `"code": true` labels the password "Code".
-- Dates are free text. Entries are sorted by name.
+- Dates are free text. Entries are sorted by name within each section.
 - `app.js` finds the signal entry by its id, `penguin`. The waits before Josie acts are constants at the top of the file.
 
 ## Look and behaviour

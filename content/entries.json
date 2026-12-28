@@ -1,101 +1,163 @@
 {
   "entries": [
     {
-      "id": "boiler",
-      "site": "Boiler cover",
-      "policyNumber": "HC204417",
-      "expires": "03/10/2027",
-      "activity": [
-        "04/10/2026. Expiry date changed by Ruth, Ruth's laptop",
-        "03/10/2023. Added by Ruth, Ruth's laptop"
-      ]
-    },
-    {
       "id": "penguin",
+      "vault": "shared",
       "site": "Club Penguin",
       "username": "ruth_and_josie",
       "password": "waddle11",
       "previous": [
-        {
-          "password": "areyouthere",
-          "until": "27/12/2026"
-        },
-        {
-          "password": "waddle10",
-          "until": "27/12/2026"
-        },
-        {
-          "password": "waddle09",
-          "until": "02/11/2026"
-        },
-        {
-          "password": "waddle08",
-          "until": "14/09/2026"
-        }
+        { "password": "areyouthere", "until": "27/12/2026" },
+        { "password": "waddle10", "until": "27/12/2026" },
+        { "password": "waddle09", "until": "02/11/2026" },
+        { "password": "waddle08", "until": "14/09/2026" },
+        { "password": "waddle07", "until": "14/05/2025" },
+        { "password": "waddle06", "until": "02/11/2024" },
+        { "password": "waddle05", "until": "14/05/2024" },
+        { "password": "waddle04", "until": "02/11/2023" },
+        { "password": "waddle03", "until": "14/05/2023" },
+        { "password": "waddle02", "until": "02/11/2022" },
+        { "password": "waddle01", "until": "14/05/2022" }
       ],
+      "notes": "Site closed 2017. Keep.\n+1 every birthday. R 14/05, J 02/11.",
       "activity": [
         "27/12/2026, 03:12. Password changed by Josie, Android tablet",
+        "27/12/2026, 03:09. Password changed by Josie, Android tablet",
         "02/11/2026, 02:47. Password changed by Josie, Android tablet",
         "14/09/2026, 03:30. Password changed by Josie, Android tablet",
+        "14/05/2025. Password changed by Ruth, Ruth's laptop",
+        "02/11/2024. Password changed by Josie, Josie's phone",
+        "14/05/2024. Password changed by Ruth, Ruth's laptop",
+        "02/11/2023. Password changed by Josie, Josie's phone",
+        "14/05/2023. Password changed by Ruth, Ruth's laptop",
+        "02/11/2022. Password changed by Josie, Josie's phone",
+        "14/05/2022. Password changed by Ruth, Ruth's laptop",
         "12/08/2019. Added by Josie, Josie's phone"
-      ],
-      "notes": "Site shut down in 2017. Josie won't let me delete this."
-    },
-    {
-      "id": "council",
-      "site": "Council tax",
-      "username": "ruth.harker",
-      "password": "Wq7-hebi-19Tz",
-      "activity": [
-        "02/04/2022. Added by Ruth, Ruth's laptop"
-      ],
-      "notes": "Single person discount from 01/04/2022."
+      ]
     },
     {
       "id": "mobile",
+      "vault": "shared",
       "site": "Mobile plan",
       "username": "ruth.harker",
       "password": "nK3-pavo-82Jd",
+      "notes": "R 07700 900163\nJ 07700 900082, off plan 03/02/25\nAcct 40418827, PIN 0211",
       "activity": [
         "11/02/2025. Notes changed by Ruth, Ruth's laptop",
         "12/08/2019. Added by Ruth, Ruth's laptop"
-      ],
-      "notes": "Ruth 07700 900163\nJosie 07700 900082, left the plan 03/02/2025. Number not in use."
+      ]
     },
     {
-      "id": "parcel",
-      "site": "Birthday parcel",
-      "trackingNumber": "JH 4402 7718 GB",
+      "id": "photos",
+      "vault": "shared",
+      "site": "Mum's photos",
+      "username": "harker.photos",
+      "password": "Tm5-alba-60Rv",
+      "notes": "Mum's phone backup. £15.99 a year, August.\nJ odd years, R even.",
       "activity": [
-        "23/05/2025. Notes changed by Ruth, Ruth's laptop",
-        "12/05/2025. Added by Ruth, Ruth's laptop"
-      ],
-      "notes": "For Josie. Sent 12/05/2025.\nReturned 23/05/2025, no longer at address."
+        "01/08/2024. Notes changed by Ruth, Ruth's laptop",
+        "12/08/2019. Added by Ruth, Ruth's laptop"
+      ]
     },
     {
-      "id": "police",
-      "site": "Police 101",
-      "reference": "0602-3318",
+      "id": "steve",
+      "vault": "shared",
+      "site": "Pet insurance (Steve)",
+      "policyNumber": "PC-3381-207",
+      "policyholder": "Ruth Harker\nUntil 18/01/2025: Josie Harker",
+      "expires": "02/05/2026",
+      "notes": "Chip 977200008143265\nExcess £99. Booster due March.",
       "activity": [
-        "09/06/2025. Notes changed by Ruth, Ruth's laptop",
-        "02/06/2025. Added by Ruth, Ruth's laptop"
-      ],
-      "notes": "Welfare check on Josie, asked for 02/06/2025.\n09/06/2025. Seen at the door, partner present, said she was fine. Closed. They can't give me the address."
+        "03/05/2025. Expiry date changed by Ruth, Ruth's laptop",
+        "18/01/2025. Policyholder changed by Josie, Josie's phone",
+        "03/05/2020. Added by Josie, Josie's phone"
+      ]
     },
     {
       "id": "railcard",
+      "vault": "shared",
       "site": "Railcard",
       "railcardNumber": "TT7 204 9186",
       "expires": "30/06/2025",
+      "notes": "Two Together. Both have to travel.\nDigital card is on Josie's phone.",
       "activity": [
         "01/07/2024. Expiry date changed by Ruth, Ruth's phone",
-        "30/06/2021. Added by Ruth, Ruth's phone"
-      ],
-      "notes": "Two Together, R Harker and J Harker. Only valid if we're both travelling."
+        "01/07/2023. Expiry date changed by Josie, Josie's phone",
+        "01/07/2022. Expiry date changed by Ruth, Ruth's phone",
+        "01/07/2021. Added by Ruth, Ruth's phone"
+      ]
+    },
+    {
+      "id": "plan",
+      "vault": "shared",
+      "site": "SkeletonKey plan",
+      "expires": "12/08/2027",
+      "notes": "Family, 5 seats. Josie pays.",
+      "activity": [
+        "26/12/2026, 09:00. Inactivity notice sent to Ruth, copied to Josie",
+        "12/08/2026. Renewed automatically",
+        "12/08/2019. Added by Josie, Josie's phone"
+      ]
+    },
+    {
+      "id": "parcel",
+      "vault": "ruth",
+      "site": "Birthday parcel",
+      "trackingNumber": "JH 4402 7718 GB",
+      "notes": "Josie birthday. 2nd class signed for.\nReturned 23/05/25, addressee gone away.",
+      "activity": [
+        "23/05/2025. Notes changed by Ruth, Ruth's laptop",
+        "12/05/2025. Added by Ruth, Ruth's laptop"
+      ]
+    },
+    {
+      "id": "boiler",
+      "vault": "ruth",
+      "site": "Boiler cover",
+      "policyNumber": "HC204417",
+      "expires": "03/10/2025",
+      "activity": [
+        "04/10/2024. Expiry date changed by Ruth, Ruth's laptop",
+        "03/10/2023. Added by Ruth, Ruth's laptop"
+      ]
+    },
+    {
+      "id": "council",
+      "vault": "ruth",
+      "site": "Council tax",
+      "username": "ruth.harker",
+      "password": "Wq7-hebi-19Tz",
+      "notes": "Acct 50193327. 10 payments, Apr to Jan.\nSingle person discount from 01/04/22.",
+      "activity": [
+        "02/04/2022. Added by Ruth, Ruth's laptop"
+      ]
+    },
+    {
+      "id": "police",
+      "vault": "ruth",
+      "site": "Police 101",
+      "reference": "0602-3318",
+      "notes": "Welfare check, Josie. Logged 02/06/25.\n09/06/25 seen at address, partner present, no concerns. Closed.\nQuote ref if ringing back.",
+      "activity": [
+        "09/06/2025. Notes changed by Ruth, Ruth's laptop",
+        "02/06/2025. Added by Ruth, Ruth's laptop"
+      ]
+    },
+    {
+      "id": "ao3",
+      "vault": "josie",
+      "site": "archiveofourown.org",
+      "username": "auk_ward",
+      "password": "the usual",
+      "created": "19/07/2013",
+      "activity": [
+        "12/08/2019. Added by Josie, Josie's phone"
+      ]
     },
     {
       "id": "josie-bank",
-      "site": "Josie bank",
+      "vault": "josie",
+      "site": "Bank",
       "username": "josie.harker",
       "password": "Puffin!1405",
       "recoveryContact": "Gareth Pryce, partner\nUntil 19/01/2025: Ruth Harker, sister",
@@ -105,14 +167,43 @@
       ]
     },
     {
+      "id": "josie-payslips",
+      "vault": "josie",
+      "site": "Bird garden payslips",
+      "username": "J.HARKER",
+      "password": "Puffin!2022",
+      "notes": "Staff no. 1186. Payday 28th.",
+      "activity": [
+        "28/03/2025. Sign-in disabled by employer",
+        "05/09/2022. Added by Josie, Josie's phone"
+      ]
+    },
+    {
+      "id": "driving",
+      "vault": "josie",
+      "site": "Driving test",
+      "reference": "41827730",
+      "expires": "08/08/2026",
+      "notes": "Theory cert, lasts 2 years.\nPractical 04/03/25 10:14 Horsforth, CANCELLED",
+      "activity": [
+        "26/02/2025. Notes changed by Josie, Josie's phone",
+        "08/08/2024. Added by Josie, Josie's phone"
+      ]
+    },
+    {
       "id": "josie-email",
-      "site": "Josie email",
+      "vault": "josie",
+      "site": "Email",
       "username": "josie.harker",
       "password": "Puffin!97",
+      "securityQuestions": [
+        { "question": "What was your first pet?", "answer": "blue puffle" }
+      ],
       "recoveryContact": "Gareth Pryce, partner\nUntil 22/01/2025: Ruth Harker, sister",
       "attempts": [
         "11/02/2025, 21:14. Ruth's laptop. Wrong password",
         "11/02/2025, 21:15. Ruth's laptop. Wrong password",
+        "11/02/2025, 21:19. Ruth's laptop. Security answer correct, code sent to recovery contact",
         "24/05/2025, 08:02. Ruth's laptop. Account closed"
       ],
       "activity": [
@@ -121,47 +212,109 @@
       ]
     },
     {
+      "id": "etsy",
+      "vault": "josie",
+      "site": "Etsy shop",
+      "username": "AukwardKnits",
+      "password": "the usual",
+      "created": "23/04/2020",
+      "notes": "Post Tue + Fri. Listings renew every 4 months.\nHoliday mode on 06/01/25\nClosed 19/03/25",
+      "activity": [
+        "19/03/2025. Notes changed by Josie, Josie's phone",
+        "06/01/2025. Notes changed by Josie, Josie's phone",
+        "23/04/2020. Added by Josie, Josie's phone"
+      ]
+    },
+    {
       "id": "josie-gp",
-      "site": "Josie GP",
+      "vault": "josie",
+      "site": "GP",
       "username": "josie.harker",
-      "password": "Puffin!97",
+      "password": "the usual",
       "nextOfKin": "Gareth Pryce, partner\nUntil 22/01/2025: Ruth Harker, sister",
+      "notes": "Repeat prescription, inhaler. Order by the 20th.",
       "activity": [
         "22/01/2025. Next of kin changed by Josie, Josie's phone",
         "04/03/2020. Added by Josie, Josie's phone"
-      ],
-      "notes": "Repeat prescription, inhaler. Order by the 20th."
+      ]
     },
     {
-      "id": "josie-payslips",
-      "site": "Josie payslips",
-      "username": "J.HARKER",
-      "password": "Puffin!2022",
+      "id": "hinge",
+      "vault": "josie",
+      "site": "Hinge",
+      "username": "Josie, 25",
+      "password": "the usual",
+      "created": "22/01/2023",
+      "notes": "Account deleted 11/06/23",
       "activity": [
-        "28/03/2025. Sign-in disabled by employer",
-        "05/09/2022. Added by Josie, Josie's phone"
-      ],
-      "notes": "Last working day 28/03/2025."
+        "11/06/2023. Notes changed by Josie, Josie's phone",
+        "22/01/2023. Added by Josie, Josie's phone"
+      ]
+    },
+    {
+      "id": "rent",
+      "vault": "josie",
+      "site": "Rent, Flat 6",
+      "reference": "HARKER-F6",
+      "notes": "£525 on the 1st. Cats OK, clause 14.\nNotice given 31/10/24, out 30/11/24.\nDeposit £525 paid 09/12/24, joint account.",
+      "activity": [
+        "09/12/2024. Notes changed by Josie, Josie's phone",
+        "31/10/2024. Notes changed by Josie, Josie's phone",
+        "01/04/2022. Added by Josie, Josie's phone"
+      ]
+    },
+    {
+      "id": "rspb",
+      "vault": "josie",
+      "site": "RSPB",
+      "membershipNumber": "0417 7723",
+      "notes": "£5 a month. Free parking at Bempton with card.\nDD cancelled 14/03/25",
+      "activity": [
+        "14/03/2025. Notes changed by Josie, Josie's phone",
+        "14/05/2020. Added by Josie, Josie's phone"
+      ]
+    },
+    {
+      "id": "ucas",
+      "vault": "josie",
+      "site": "UCAS",
+      "username": "josieharker97",
+      "password": "the usual",
+      "created": "11/09/2014",
+      "notes": "C300 Zoology. Hull firm, Lancaster insurance.",
+      "activity": [
+        "12/08/2019. Added by Josie, Josie's phone"
+      ]
     }
   ],
   "shared": [
     {
-      "id": "door",
-      "site": "Front door",
-      "address": "Flat 3, 41 Canal Terrace, Keighley",
-      "code": true,
-      "password": "2097",
+      "id": "library",
+      "afterOpened": 3,
+      "vault": "josie",
+      "site": "Library card",
+      "membershipNumber": "B2 0097 4415",
+      "password": "the usual",
+      "created": "12/09/2026",
+      "notes": "Keighley. Thu till 19:00.",
       "activity": [
         "Just now. Added by Josie, Android tablet"
       ]
     },
     {
-      "id": "rota",
-      "site": "Gareth work rota",
-      "username": "g.pryce",
-      "password": "Bantams1911",
+      "id": "mobile",
+      "afterOpened": 6,
+      "notes": "R 07700 900163\nJ 07700 900417\nAcct 40418827, PIN 0211",
       "activity": [
-        "Just now. Added by Josie, Android tablet"
+        "Just now. Notes changed by Josie, Android tablet"
+      ]
+    },
+    {
+      "id": "railcard",
+      "afterOpened": 9,
+      "expires": "27/12/2027",
+      "activity": [
+        "Just now. Expiry date changed by Josie, Android tablet"
       ]
     }
   ],
